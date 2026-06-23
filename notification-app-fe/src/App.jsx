@@ -1,49 +1,50 @@
-import { useEffect, useState } from "react";
-import { fetchNotifications } from "./api/notificationService";
-import { getTopNotifications } from "./utils/priorityUtils";
-import { logger } from "./utils/logger";
+import {
+ BrowserRouter,
+ Routes,
+ Route,
+ Link
+} from "react-router-dom";
+
+import AllNotificationsPage
+from "./pages/AllNotificationsPage";
+
+import PriorityNotificationsPage
+from "./pages/PriorityNotificationsPage";
 
 function App() {
-  const [notifications, setNotifications] = useState([]);
+ return (
+  <BrowserRouter>
 
-  useEffect(() => {
-    async function loadNotifications() {
-      logger.info("Fetching notifications");
+   <div style={{
+    padding:20,
+    display:"flex",
+    gap:"20px"
+   }}>
 
-      const data = await fetchNotifications();
+    <Link to="/">
+      All Notifications
+    </Link>
 
-      logger.info("Calculating priorities");
+    <Link to="/priority">
+      Priority Inbox
+    </Link>
 
-      const top10 = getTopNotifications(data, 10);
+   </div>
 
-      setNotifications(top10);
+   <Routes>
+    <Route
+      path="/"
+      element={<AllNotificationsPage />}
+    />
 
-      logger.info("Displaying top notifications");
-    }
+    <Route
+      path="/priority"
+      element={<PriorityNotificationsPage />}
+    />
+   </Routes>
 
-    loadNotifications();
-  }, []);
-
-  return (
-    <div style={{ padding: "20px" }}>
-      <h1>Stage 1 - Priority Inbox</h1>
-
-      {notifications.map((notification) => (
-        <div
-          key={notification.ID}
-          style={{
-            border: "1px solid #ccc",
-            padding: "10px",
-            marginBottom: "10px",
-          }}
-        >
-          <h3>{notification.Type}</h3>
-          <p>{notification.Message}</p>
-          <small>{notification.Timestamp}</small>
-        </div>
-      ))}
-    </div>
-  );
+  </BrowserRouter>
+ );
 }
 
 export default App;
